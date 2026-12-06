@@ -14,17 +14,19 @@ const allowedOrigins = [
   "https://luxesalon-eta.vercel.app",
 ];
 
+
 app.use(
   cors({
     origin: (origin, callback) => {
       if (!origin || allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
-        callback(new Error("Not allowed by CORS"));
+        callback(null, false);
       }
     },
   })
 );
+
 app.use(express.json());
 
 // Test endpoint
