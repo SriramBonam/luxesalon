@@ -2,12 +2,28 @@
 const express = require("express");
 const cors = require("cors");
 const mongoose = require("mongoose");
+const rateLimit = require("express-rate-limit");
 require("dotenv").config();
 
 const Booking = require("./models/Booking");
 
 const app = express();
 const PORT = process.env.PORT || 5050;
+
+// Trust the Render reverse proxy for client IP detection
+app.set("trust proxy", 1);
+
+// Rate limiter for booking API
+const bookingLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  limit: 10,                // Maximum 10 requests
+  standardHeaders: true,
+  legacyHeaders: false,
+
+  message: {
+    message: "Too many booking attempts. Please try again after 15 minutes.",
+  },
+});
 
 const allowedOrigins = [
   "http://localhost:5173",
@@ -35,7 +51,7 @@ app.get("/", (req, res) => {
 });
 
 // Create a new booking
-app.post("/api/bookings", async (req, res) => {
+app.post("/api/bookings", bookingLimiter, async (req, res) => {
   try {
     const { customerName, service, appointmentDate } = req.body;
 
